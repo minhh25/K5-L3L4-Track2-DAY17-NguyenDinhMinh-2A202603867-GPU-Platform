@@ -1,0 +1,22 @@
+# Section 2 · write this BEFORE `python run.py s2 matrix`. The run records when this file was saved.
+# check local suggests a worker count. Choose n_workers below before you predict.
+# matrix uses this count; an explicit --n must match it. Do not edit after measuring.
+# A number and one sentence of why. Wrong predictions cost nothing; missing reasoning does.
+# Ước lượng trước phép đo cho bản triển khai chạy đúng; không phải số đo.
+# Máy dùng Python có GIL, 8 CPU logic; overhead khiến speed-up không bằng số worker.
+n_workers: 8
+w1_route_cost:
+  threads: 0.9
+  processes: 3.0
+  async: 1.0
+  why: "Threads bị GIL giới hạn với tính toán Python thuần nên có thể chậm nhẹ do điều phối; processes có GIL riêng và dùng nhiều core nhưng phải trả chi phí spawn và truyền tác vụ; async chạy phép tính đồng bộ trong event loop nên gần tuần tự."
+w2_checksum:
+  threads: 3.0
+  processes: 1.5
+  async: 1.0
+  why: "Hashlib nhả GIL khi hash các khối lớn nên threads có thể chạy đồng thời trong C, nhưng còn giới hạn tài nguyên CPU và bộ nhớ; processes cũng chạy song song nhưng overhead spawn có thể lớn so với thời gian hash; hàm hash đồng bộ giữ event loop bận nên async gần tuần tự."
+w3_remote_call:
+  threads: 7.0
+  processes: 4.0
+  async: 7.5
+  why: "Threads chồng lấp thời gian chờ IO với 8 yêu cầu đồng thời nên có thể gần mức tăng 8 lần; processes cũng chồng lấp IO nhưng chi phí khởi động cao hơn; async dùng IO bất đồng bộ và giới hạn 8 yêu cầu đang chạy nên dự kiến gần 8 lần, trừ overhead socket và server."
