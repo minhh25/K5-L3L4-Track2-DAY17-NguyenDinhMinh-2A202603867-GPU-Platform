@@ -4,8 +4,8 @@
 
 - Họ và tên: Nguyễn Đình Minh.
 - MSSV: 2A202603867.
-- Lớp: cần bổ sung tên lớp chính xác.
-- Email: cần bổ sung.
+- Lớp: L3 - Track 2.
+- Email: nguyenminh25112k4@gmail.com.
 - Repo: [GPU-Platform](https://github.com/minhh25/K5-L3L4-Track2-DAY17-NguyenDinhMinh-2A202603867-GPU-Platform).
 - Ngày học Day17 theo lịch lớp: cần đối chiếu LMS; không suy ra từ ngày tải file.
 - S1: Google Colab, Tesla T4, Python 3.13.16, PyTorch 2.14.1+cu130.
