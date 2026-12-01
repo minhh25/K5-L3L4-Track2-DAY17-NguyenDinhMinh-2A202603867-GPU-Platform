@@ -1,0 +1,38 @@
+{
+  "source": "results/s2/scale_w1_processes.json",
+  "method": "bounded least squares on speed-up, grid 0..1 step 0.00001",
+  "s_effective": 0.26651,
+  "rmse_speedup": 0.1647155448725255,
+  "asymptotic_speedup_model": 3.7522044200968065,
+  "points": [
+    {
+      "n": 1,
+      "seconds": 2.7049250829986704,
+      "speedup": 1.0,
+      "efficiency": 1.0,
+      "fitted_speedup": 1.0
+    },
+    {
+      "n": 2,
+      "seconds": 1.4330568330005917,
+      "speedup": 1.8875211510872112,
+      "efficiency": 0.9437605755436056,
+      "fitted_speedup": 1.579142683437162
+    },
+    {
+      "n": 4,
+      "seconds": 1.1805751659994712,
+      "speedup": 2.2911925990825748,
+      "efficiency": 0.5727981497706437,
+      "fitted_speedup": 2.22280262068429
+    },
+    {
+      "n": 8,
+      "seconds": 1.0024841660015227,
+      "speedup": 2.698222251018139,
+      "efficiency": 0.3372777813772674,
+      "fitted_speedup": 2.7917656871058814
+    }
+  ],
+  "limitation": "Effective fraction includes spawn, scheduling and IPC; one run per n, not a pure algorithmic serial fraction."
+}

@@ -1,0 +1,94 @@
+app:
+  name: LogiX-VN — phân loại ảnh kiện hàng 100 trạm
+  one_line: Thiết kế giả định cho 100 trạm, mỗi request một ảnh crop 64x64; ResNet-18
+    CIFAR của lab là mô hình thay thế để sizing, chưa chứng minh chất lượng phân loại
+    kiện thật.
+load:
+  peak_rps: 4000
+  peak_to_avg: 2
+  slo_p95_ms: 500
+  assumption_why: Giả định 1 trạm lên 100 trạm, mỗi trạm tối đa 40 ảnh/s; 8h/ngày
+    ở 4000 rps và 16h ở 1000 rps, trung bình 2000 rps. Không phải traffic đã đo.
+tiers:
+- name: gateway
+  kind: Deployment
+  bound: io
+  load_share: 1.0
+  per_replica_rps: 1000
+  target_util: 0.7
+  replicas_peak: 6
+  replicas_min: 3
+  latency_s: 0.01
+  in_flight: 40
+  cold_start_s: 5
+  scale_signal: concurrency
+  gpu:
+    type: none
+    per_replica: 0
+    sharing: none
+  capacity_source: Giả định cần load test; không suy từ W1 route-cost.
+- name: inference
+  kind: Deployment
+  bound: gpu
+  load_share: 1.0
+  per_replica_rps: 2617.1060204935707
+  target_util: 0.7
+  replicas_peak: 3
+  replicas_min: 2
+  latency_s: 0.1
+  in_flight: 400
+  cold_start_s: 30
+  scale_signal: queue_depth
+  gpu:
+    type: NVIDIA Tesla T4
+    per_replica: 1
+    sharing: dedicated
+  capacity_source: S1 cùng model/crop/batch=64 FP32, dùng làm điểm xuất phát, chưa
+    load test serving phân tán. W=0.10s và cold=30s là giả định production.
+evidence:
+  from_s1:
+    X_gpu_img_s: 2617.1060204935707
+    T_cold_s: 0.3282055549998404
+  from_s2:
+    queue_policy_p95_wait_s: 1
+    cpu_policy_p95_wait_s: 233
+cost:
+  gpu_hour_usd: 0.35
+  gpu_hours_per_day_min: 48
+  gpu_hours_per_day_peak: 72
+  usd_per_1k_requests: 0.00023755787037037034
+  scheduled_gpu_hours_per_day: 56.083333333333336
+  scheduled_gpu_usd_per_day: 19.629166666666666
+  gpu_only_usd_per_1k_requests: 0.00011359471450617284
+  assumed_host_vm_usd_per_gpu_hour: 0.1
+  assumed_gateway_usd_per_pod_hour: 0.05
+  assumed_shared_services_usd_per_day: 10
+  assumed_network_usd_per_day: 1
+  estimated_total_usd_per_day: 41.05
+  requests_per_day: 172800000
+  price_source: https://cloud.google.com/products/compute/gpus-pricing?hl=en
+  price_scope: T4 accelerator only, Iowa on-demand reference checked 2026-12-01; other
+    costs are explicit assumptions, not quotations.
+  scheduled_gateway_pod_hours_per_day: 96.25
+failure_modes:
+- what: Camera gửi ảnh nhòe hoặc sai crop làm phân loại sai kiện
+  detect: Tỷ lệ ảnh lỗi, blur score và confidence theo camera/model-version
+  respond: Từ chối ảnh sai schema; đưa ảnh confidence thấp sang kiểm tra tay và hiệu
+    chuẩn camera
+- what: Consumer chết sau ghi kết quả nhưng trước ACK gây giao lại cùng kiện
+  detect: Số message redelivery và xung đột khóa parcel_id + model_version
+  respond: Ghi kết quả idempotent bằng unique key rồi mới ACK; dùng outbox và DLQ
+    cho lỗi lặp
+- what: GPU OOM hoặc artifact model sai checksum trong rollout
+  detect: CUDA OOM counter, checksum mismatch, readiness false và tăng tuổi message
+  respond: Ngừng nhận batch mới, requeue có giới hạn; rollback model, giảm batch trong
+    lượt kiểm thử mới; không ACK việc chưa xong
+- what: Ca cao điểm tới sớm khi GPU thứ ba chưa Ready
+  detect: Publish rate vượt ready capacity, oldest_message_age > 0.2 s, starting >
+    0
+  respond: Scale có giới hạn, báo điều phối trạm giảm tốc băng chuyền hoặc chuyển
+    kiểm tra tay; prewarm từ lịch và giữ warm capacity cho ca sau
+- what: Mất quorum RabbitMQ khiến ảnh không được xác nhận bền vững
+  detect: Publisher confirms timeout, quorum unavailable, broker disk alarm
+  respond: Không trả accepted thành công; camera giữ spool có giới hạn và retry với
+    idempotency key; chuyển vận hành thủ công khi spool đầy

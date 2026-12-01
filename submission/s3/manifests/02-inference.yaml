@@ -1,0 +1,67 @@
+# Design contract: application image must load model, warm up and only then expose /readyz=200.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: parcel-inference
+  namespace: logix-vn
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 0, maxUnavailable: 1}
+  selector:
+    matchLabels: {app: parcel-inference}
+  template:
+    metadata:
+      labels: {app: parcel-inference}
+    spec:
+      nodeSelector: {accelerator: nvidia-t4}
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: inference
+          image: ghcr.io/minhh25/logix-parcel-inference:lab17
+          ports: [{containerPort: 8080}]
+          env:
+            - {name: MODEL_URI, value: "s3://logix-models/resnet18/v1/model.pt"}
+            - {name: BATCH_SIZE, value: "64"}
+            - {name: MAX_BATCH_WAIT_MS, value: "10"}
+            - {name: PRECISION, value: "fp32"}
+            - {name: MODEL_VERSION, value: "resnet18-v1"}
+            - {name: QUEUE_NAME, value: "parcel-inference"}
+            - name: BROKER_URL
+              valueFrom:
+                secretKeyRef: {name: broker-app, key: url}
+          resources:
+            requests: {cpu: "2", memory: 4Gi, nvidia.com/gpu: 1}
+            limits: {cpu: "4", memory: 8Gi, nvidia.com/gpu: 1}
+          startupProbe:
+            httpGet: {path: /readyz, port: 8080}
+            periodSeconds: 2
+            failureThreshold: 90
+          readinessProbe:
+            httpGet: {path: /readyz, port: 8080}
+            periodSeconds: 2
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: {path: /healthz, port: 8080}
+            periodSeconds: 10
+            failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: parcel-inference
+  namespace: logix-vn
+spec:
+  selector: {app: parcel-inference}
+  ports: [{port: 8080, targetPort: 8080}]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: inference-availability
+  namespace: logix-vn
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: parcel-inference}

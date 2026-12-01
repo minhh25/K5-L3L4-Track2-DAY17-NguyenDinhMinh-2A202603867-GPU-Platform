@@ -1,0 +1,222 @@
+{
+  "shard_checks": [
+    {
+      "seed": 101,
+      "workers": 1,
+      "counts": [
+        6000
+      ],
+      "imbalance": 1.0
+    },
+    {
+      "seed": 101,
+      "workers": 2,
+      "counts": [
+        3048,
+        2952
+      ],
+      "imbalance": 1.016
+    },
+    {
+      "seed": 101,
+      "workers": 4,
+      "counts": [
+        1595,
+        1474,
+        1453,
+        1478
+      ],
+      "imbalance": 1.0633333333333332
+    },
+    {
+      "seed": 101,
+      "workers": 8,
+      "counts": [
+        787,
+        712,
+        720,
+        729,
+        808,
+        762,
+        733,
+        749
+      ],
+      "imbalance": 1.0773333333333333
+    },
+    {
+      "seed": 202,
+      "workers": 1,
+      "counts": [
+        6000
+      ],
+      "imbalance": 1.0
+    },
+    {
+      "seed": 202,
+      "workers": 2,
+      "counts": [
+        3043,
+        2957
+      ],
+      "imbalance": 1.0143333333333333
+    },
+    {
+      "seed": 202,
+      "workers": 4,
+      "counts": [
+        1525,
+        1539,
+        1518,
+        1418
+      ],
+      "imbalance": 1.026
+    },
+    {
+      "seed": 202,
+      "workers": 8,
+      "counts": [
+        791,
+        763,
+        780,
+        710,
+        734,
+        776,
+        738,
+        708
+      ],
+      "imbalance": 1.0546666666666666
+    },
+    {
+      "seed": 303,
+      "workers": 1,
+      "counts": [
+        6000
+      ],
+      "imbalance": 1.0
+    },
+    {
+      "seed": 303,
+      "workers": 2,
+      "counts": [
+        3003,
+        2997
+      ],
+      "imbalance": 1.001
+    },
+    {
+      "seed": 303,
+      "workers": 4,
+      "counts": [
+        1501,
+        1557,
+        1502,
+        1440
+      ],
+      "imbalance": 1.038
+    },
+    {
+      "seed": 303,
+      "workers": 8,
+      "counts": [
+        779,
+        794,
+        773,
+        733,
+        722,
+        763,
+        729,
+        707
+      ],
+      "imbalance": 1.0586666666666666
+    }
+  ],
+  "hash_seed_outputs": [
+    "0",
+    "0",
+    "0"
+  ],
+  "policy_checks": [
+    {
+      "seed": 101,
+      "cold_s": 10,
+      "cpu_cost": 35726.200000000004,
+      "queue_cost": 1149.0,
+      "cpu_p95_wait_s": 174,
+      "queue_p95_wait_s": 5,
+      "served": 2048
+    },
+    {
+      "seed": 101,
+      "cold_s": 25,
+      "cpu_cost": 35726.200000000004,
+      "queue_cost": 4897.200000000001,
+      "cpu_p95_wait_s": 174,
+      "queue_p95_wait_s": 18,
+      "served": 2048
+    },
+    {
+      "seed": 101,
+      "cold_s": 40,
+      "cpu_cost": 35726.200000000004,
+      "queue_cost": 9528.800000000001,
+      "cpu_p95_wait_s": 174,
+      "queue_p95_wait_s": 33,
+      "served": 2048
+    },
+    {
+      "seed": 202,
+      "cold_s": 10,
+      "cpu_cost": 48446.200000000004,
+      "queue_cost": 936.2,
+      "cpu_p95_wait_s": 209,
+      "queue_p95_wait_s": 4,
+      "served": 2347
+    },
+    {
+      "seed": 202,
+      "cold_s": 25,
+      "cpu_cost": 48446.200000000004,
+      "queue_cost": 6290.200000000001,
+      "cpu_p95_wait_s": 209,
+      "queue_p95_wait_s": 19,
+      "served": 2347
+    },
+    {
+      "seed": 202,
+      "cold_s": 40,
+      "cpu_cost": 48446.200000000004,
+      "queue_cost": 11700.400000000001,
+      "cpu_p95_wait_s": 209,
+      "queue_p95_wait_s": 33,
+      "served": 2347
+    },
+    {
+      "seed": 303,
+      "cold_s": 10,
+      "cpu_cost": 17934.8,
+      "queue_cost": 898.6,
+      "cpu_p95_wait_s": 116,
+      "queue_p95_wait_s": 6,
+      "served": 1554
+    },
+    {
+      "seed": 303,
+      "cold_s": 25,
+      "cpu_cost": 17934.8,
+      "queue_cost": 3512.6000000000004,
+      "cpu_p95_wait_s": 116,
+      "queue_p95_wait_s": 18,
+      "served": 1554
+    },
+    {
+      "seed": 303,
+      "cold_s": 40,
+      "cpu_cost": 17934.8,
+      "queue_cost": 6498.200000000001,
+      "cpu_p95_wait_s": 116,
+      "queue_p95_wait_s": 32,
+      "served": 1554
+    }
+  ],
+  "note": "Additional synthetic seeds, not official hidden tests; cold-start sweeps do not guarantee SLO."
+}

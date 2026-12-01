@@ -50,15 +50,43 @@ def policy_cpu(obs: Obs, mem: dict) -> int:
 
 
 def policy_queue(obs: Obs, mem: dict) -> int:
-    """TODO (section 2, stage 6): scale on the work that is waiting, not on CPU.
+    """Estimate demand from queue growth; reserve startup capacity and delay scale-down.
 
-    Things a good answer thinks about (no formula given on purpose):
-      * how much work one worker clears per decision interval
-      * workers that are still starting will help soon, but not now
-      * a burst that lasts less than one cold start
-      * scaling down too eagerly, then paying the cold start again
+    No knowledge of the traffic seed, future arrivals or simulation duration is used.
+    Arrival estimates assume a nonempty queue keeps ready workers busy. Empty-queue
+    observations use running work as a conservative demand proxy (not a CPU metric).
     """
-    raise NotImplementedError("TODO: section 2, stage 6")
+    capacity = max(float(obs.capacity), 1e-6)
+    current = obs.ready + obs.starting
+    previous_t = mem.get("t", obs.t)
+    previous_q = mem.get("waiting", obs.waiting)
+    dt = max(1.0, obs.t - previous_t)
+    if obs.waiting > 0 and previous_q > 0:
+        arrivals = max(0.0, obs.ready * capacity + (obs.waiting - previous_q) / dt)
+    else:
+        arrivals = max(0.0, float(obs.running) + (obs.waiting - previous_q) / dt)
+    # React quickly to increasing demand, but avoid interpreting a single quiet
+    # observation as the end of a burst.
+    old_rate = mem.get("rate", arrivals)
+    rate = 0.7 * arrivals + 0.3 * old_rate
+    horizon = max(float(DECIDE_EVERY), float(obs.cold_s))
+    desired = math.ceil((rate + obs.waiting / horizon) / (0.85 * capacity))
+    desired = max(MIN_WORKERS, min(MAX_WORKERS, desired))
+    mem.update(t=obs.t, waiting=obs.waiting, rate=rate)
+
+    if desired >= current:
+        mem.pop("low_since", None)
+        return desired
+    # Starting workers already count towards the desired total, but not towards
+    # ready service capacity. Let them finish rather than cancel/restart them.
+    if obs.starting or obs.waiting:
+        mem.pop("low_since", None)
+        return current
+    low_since = mem.setdefault("low_since", obs.t)
+    if obs.t - low_since < max(15.0, float(obs.cold_s)):
+        return current
+    mem["low_since"] = obs.t
+    return max(desired, current - 1)
 
 
 POLICIES = {"cpu": policy_cpu, "queue": policy_queue}

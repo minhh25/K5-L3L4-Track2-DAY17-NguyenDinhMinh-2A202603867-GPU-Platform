@@ -1,0 +1,79 @@
+# KEDA 2.18 contract; use a read-only RabbitMQ management endpoint stored externally as a Secret.
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: rabbitmq-metrics
+  namespace: logix-vn
+spec:
+  secretTargetRef:
+    - {parameter: host, name: broker-scaler, key: host}
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: inference-queue
+  namespace: logix-vn
+spec:
+  scaleTargetRef: {name: parcel-inference}
+  pollingInterval: 5
+  cooldownPeriod: 120
+  minReplicaCount: 2
+  maxReplicaCount: 4
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 120
+          policies:
+            - {type: Pods, value: 1, periodSeconds: 60}
+  triggers:
+    - type: rabbitmq
+      metadata:
+        protocol: http
+        queueName: parcel-inference
+        mode: MessageRate
+        value: "1832"
+      authenticationRef: {name: rabbitmq-metrics}
+    - type: rabbitmq
+      metadata:
+        protocol: http
+        queueName: parcel-inference
+        mode: QueueLength
+        value: "367"
+        excludeUnacknowledged: "true"
+      authenticationRef: {name: rabbitmq-metrics}
+    - type: cron
+      metadata:
+        timezone: Asia/Ho_Chi_Minh
+        start: "55 7 * * *"
+        end: "0 16 * * *"
+        desiredReplicas: "3"
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: gateway-concurrency
+  namespace: logix-vn
+spec:
+  scaleTargetRef: {name: gateway}
+  pollingInterval: 5
+  minReplicaCount: 3
+  maxReplicaCount: 6
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 120
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: http://prometheus.monitoring.svc:9090
+        query: sum(logix_gateway_inflight{namespace="logix-vn",service="gateway"})
+        threshold: "7"
+        ignoreNullValues: "false"
+    - type: cron
+      metadata:
+        timezone: Asia/Ho_Chi_Minh
+        start: "55 7 * * *"
+        end: "0 16 * * *"
+        desiredReplicas: "6"

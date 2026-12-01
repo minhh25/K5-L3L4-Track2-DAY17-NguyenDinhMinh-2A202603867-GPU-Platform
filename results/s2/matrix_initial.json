@@ -1,0 +1,29 @@
+{
+  "n": 8,
+  "seconds": {
+    "w1/sequential": 2.5582527080005093,
+    "w1/threads": 2.3633067500013567,
+    "w1/processes": null,
+    "w1/async": 2.410772208997514,
+    "w2/sequential": 1.6194197090007947,
+    "w2/threads": 0.4702459580003051,
+    "w2/processes": null,
+    "w2/async": 1.6318918329998269,
+    "w3/sequential": 5.998820125001657,
+    "w3/threads": 0.7923839579998457,
+    "w3/processes": null,
+    "w3/async": null
+  },
+  "time": 1796127346.012491,
+  "fingerprint": {
+    "python": "3.13.3",
+    "os": "Darwin 27.0.0",
+    "machine": "arm64",
+    "cpu_count": 8,
+    "node_hash": "bb466c99efaf",
+    "time": 1796127346.012553,
+    "torch": null
+  },
+  "predictions_sha": "8c9b860b0ccda2ae",
+  "predictions_mtime": 1796127267.1551883
+}
